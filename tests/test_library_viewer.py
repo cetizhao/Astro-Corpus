@@ -78,6 +78,9 @@ def _seed(store: LibraryStore, tmp_path: Path) -> None:
 def test_absent_http_meta_and_pages_do_not_create_database(tmp_path):
     root = tmp_path / "missing"
     with _running_server(LibraryStore(root)) as server:
+        status, headers, body = _request(server, "GET", "/assets/stellar-development.json")
+        assert status == 200 and headers["Content-Type"] == "application/json; charset=utf-8"
+        assert _json(body)["task_id"] == "ullyses-gm-aur-dev"
         status, headers, body = _request(server, "GET", "/api/v1/meta")
         assert status == 200
         assert headers["Content-Type"] == "application/json; charset=utf-8"

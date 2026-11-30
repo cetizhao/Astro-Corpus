@@ -11,7 +11,7 @@ def build(output: Path) -> None:
     assets = ROOT / 'src/astro_pipeline/viz/assets'
     output.mkdir(parents=True, exist_ok=True)
     (output / 'assets').mkdir(exist_ok=True)
-    for name in ('library.css','library.js','evidence.css','evidence.js','research.css','research.js','science.css','science.js','demo.js'):
+    for name in ('library.css','library.js','evidence.css','evidence.js','research.css','research.js','science.css','science.js','stellar.js','stellar-development.json','demo.js'):
         shutil.copyfile(assets / name, output / 'assets' / name)
     shutil.copyfile(assets.parent / 'vendor/echarts.min.js', output / 'assets/echarts.min.js')
     data = json.loads((ROOT / 'examples/observatory/demo.json').read_text(encoding='utf-8'))
