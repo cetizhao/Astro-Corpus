@@ -7,6 +7,12 @@ All notable changes to this project are documented here. Versions follow
 
 ### Added
 
+- Stellar Variability v0.1.0 adds a runnable ULLYSES four-star development task
+  and an independently sourced, organizer-held retrospective blind task. Six
+  dedicated MCP tools freeze forecasts, grant one observation, and accept a
+  revision. The operator grades measured outcomes against two historical
+  baselines. Both observatories display only the public development packet.
+
 - Source-led scientific corpus construction through five MCP tools (35 total):
   preparation, record/task creation, query, revision and pinned export. Schema v4
   preserves exact paper/catalog evidence, attributed analysis, immutable input
