@@ -7,6 +7,10 @@ All notable changes to this project are documented here. Versions follow
 
 ### Added
 
+- A separate development MCP and offline CLI let an agent revise a participant,
+  replay it on three public stellar time series, inspect per-star errors, and
+  freeze a strategy for a fresh trial. Reports retain rejected proposals.
+
 - Stellar Variability v0.1.0 adds a runnable ULLYSES four-star development task
   and an independently sourced, organizer-held retrospective blind task. Six
   dedicated MCP tools freeze forecasts, grant one observation, and accept a
