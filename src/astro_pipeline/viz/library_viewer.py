@@ -41,9 +41,10 @@ _ASSET_PATHS = {
         "text/javascript; charset=utf-8",
     ),
 }
-_ASSET_PATHS["/assets/stellar-development.json"] = (
-    Path(__file__).with_name("assets") / "stellar-development.json", "application/json; charset=utf-8",
-)
+for _asset in ("stellar-development.json", "gm-aur-tasks.json"):
+    _ASSET_PATHS[f"/assets/{_asset}"] = (
+        Path(__file__).with_name("assets") / _asset, "application/json; charset=utf-8",
+    )
 for _asset in ("evidence.js", "evidence.css", "research.js", "research.css", "science.js", "science.css", "stellar.js"):
     _ASSET_PATHS[f"/assets/{_asset}"] = (
         Path(__file__).with_name("assets") / _asset,

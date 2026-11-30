@@ -11,7 +11,7 @@ def build(output: Path) -> None:
     assets = ROOT / 'src/astro_pipeline/viz/assets'
     output.mkdir(parents=True, exist_ok=True)
     (output / 'assets').mkdir(exist_ok=True)
-    for name in ('library.css','library.js','evidence.css','evidence.js','research.css','research.js','science.css','science.js','stellar.js','stellar-development.json','demo.js'):
+    for name in ('library.css','library.js','evidence.css','evidence.js','research.css','research.js','science.css','science.js','stellar.js','stellar-development.json','gm-aur-tasks.json','demo.js'):
         shutil.copyfile(assets / name, output / 'assets' / name)
     shutil.copyfile(assets.parent / 'vendor/echarts.min.js', output / 'assets/echarts.min.js')
     data = json.loads((ROOT / 'examples/observatory/demo.json').read_text(encoding='utf-8'))
@@ -55,6 +55,7 @@ def build(output: Path) -> None:
     document = document.replace('<script defer src="assets/library.js">', '<script defer src="assets/demo.js"></script>\n  <script defer src="assets/library.js">')
     document = document.replace('ASTRO-CORPUS / LOCAL LIBRARY','ASTRO-CORPUS / PUBLIC DEMO')
     n_tasks = sum(len(s['tasks']) for s in data.get('research_tasks', {}).get('suites', []))
+    n_tasks += len(json.loads((assets / 'gm-aur-tasks.json').read_text(encoding='utf-8'))['tasks'])
     n_science = len(data.get('science', {}).get('items', []))
     document = document.replace('<nav class="section-nav"', f'<p class="notice">公开示例 · {len(data["sources"])} 个 Gaia 天体 · {n_science} 条科研语料与研究任务 · {n_tasks} 项评测示例。搜索 CTTS、TW Hya 或 TWA 查看观测与论文；科研内容保留证据、归属和版本。<a href="about.html">数据来源与说明</a></p>\n    <nav class="section-nav"')
     document = document.replace('立即同步','重新载入').replace('只读 SQLite 视图','固定示例快照').replace('本地只读 · 不暴露文件目录或凭据','公开演示 · 不连接本地数据库')

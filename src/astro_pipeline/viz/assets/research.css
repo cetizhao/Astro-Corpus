@@ -1,5 +1,8 @@
 #research-section { scroll-margin-top: 20px; margin-top: 18px; }
-#stellar-benchmark { scroll-margin-top: 20px; margin-top: 18px; }
+#stellar-benchmark { scroll-margin-top: 20px; margin: 18px 0; padding: 14px 18px; border: 1px solid var(--border); border-radius: 10px; }
+#stellar-benchmark > summary strong { margin-right: 12px; }
+#stellar-benchmark .stellar-body { padding-top: 6px; }
+#stellar-benchmark h3 { margin: 20px 0 8px; }
 #stellar-benchmark details { margin: 12px 0; }
 #stellar-benchmark summary { cursor: pointer; }
 #stellar-chart { height: 260px; }

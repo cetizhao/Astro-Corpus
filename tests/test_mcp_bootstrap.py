@@ -33,8 +33,12 @@ def test_mcp_registers_expected_tools():
         "record_paper_annotations",
         "query_source_evidence",
         "library_status",
+        "prepare_benchmark_seed",
+        "generate_benchmark_family",
+        "get_benchmark_family",
+        "verify_benchmark_answer",
     } <= names
-    assert len(names) == 35
+    assert len(names) == 39
 
 
 def test_cached_lookup_has_structured_fresh_clone_fallback(monkeypatch):

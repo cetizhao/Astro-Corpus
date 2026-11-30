@@ -35,7 +35,6 @@
       <a href="#paper-section">文献与证据</a>
       <a href="#science-section">科研语料与任务</a>
       <a href="#research-section">评测示例</a>
-      <a href="#stellar-benchmark">恒星变光预测</a>
       <a href="#activity">采集与来源</a>
     </nav>
 
@@ -81,6 +80,7 @@
         <article class="card source-card">
           <div class="card-heading"><div><p class="eyebrow">SOURCE DETAIL</p><h2 id="source-title">选择一颗源</h2></div><button id="show-source-evidence" type="button" class="quiet" disabled>查看文献与证据 ↓</button></div>
           <p id="source-identity" class="source-identity">点击天球上的点，或从目录中选择。</p>
+          <a id="source-benchmark" href="#stellar-benchmark" hidden>查看 GM Aur 的吸积与近紫外预测案例 ↓</a>
           <div id="source-badges" class="badges"></div>
           <dl id="source-properties" class="properties"></dl>
           <details id="provenance-section" hidden><summary>样本与字段来源</summary><div id="source-provenance" class="provenance"></div></details>
@@ -113,12 +113,17 @@
     <section id="research-section" class="card research-card" aria-labelledby="research-heading">
       <div class="card-heading"><div><p class="eyebrow">EVALUATION EXAMPLES</p><h2 id="research-heading" tabindex="-1">评测示例</h2></div><a href="#observations" class="section-return">返回观测与光谱 ↑</a></div>
       <p class="caption">结合观测与多篇论文，检查物理推导、跨历元比较和不确定度判断。可筛选综合案例或基础题；参考解答保留待复核状态。</p>
-      <div id="research-tasks"><p class="empty">正在读取科研任务…</p></div>
-    </section>
-
-    <section id="stellar-benchmark" class="card research-card" aria-labelledby="stellar-heading">
-      <div class="card-heading"><h2 id="stellar-heading">恒星变光预测</h2><a class="section-return" href="https://github.com/cetizhao/Astro-Corpus/tree/main/benchmarks/stellar_variability">运行评测 ↗</a></div>
-      <p>知道 GM Aur 在可见光 V 波段有多亮，能预测另一个观测季的近紫外辐射吗？从四颗吸积星的历史观测出发，提出两种能被数据区分的解释，登记预测区间，再选择一次额外测光来修正判断。</p>
+      <details id="stellar-benchmark">
+      <summary><strong>GM Aur 的吸积爆发与近紫外预测</strong><span class="caption">展开科研案例与分层题目</span></summary>
+      <div class="stellar-body">
+      <h3>GM Aur 变亮时，落到恒星上的气体增多了吗？</h3>
+      <p>盘里的气体沿磁场落到年轻恒星表面，撞击形成热点，发出额外的紫外光。吸积增强、热点随自转进入视野、视线上的尘埃变少，都可能让星看起来更亮。</p>
+      <p>ODYSSEUS 团队用一颗同光谱型、吸积很弱的星估计 GM Aur 本身的辐射，再用四种吸积流的激波光谱拟合各历元的额外辐射。模型给出的质量吸积率从约 0.43 升到 2.15，单位为 10⁻⁸ 太阳质量/年。作者把这次约五倍的上升主要归因于极高密度吸积流。HST 随后进入安全模式，错过了爆发末段。<a href="https://arxiv.org/html/2405.21038v1#S4.SS1.SSS4">论文 I · GM Aur 的结果</a> · <a href="https://arxiv.org/html/2405.21038v1#A3.T5">表 5</a> · <a href="https://arxiv.org/html/2405.21071v1#S4.SS2">论文 II · 消光解释</a></p>
+      <h3>从同一案例出题</h3>
+      <p class="caption">难度与研究跨度分别标记，目前为设计预估。光谱归算可以在一个历元内完成。长程题要求先推出可检验的预期，再对照观测、解释残差并设计下一步。</p>
+      <div class="table-wrap"><table><thead><tr><th>题目</th><th>难度</th><th>跨度</th><th>怎样验证</th></tr></thead><tbody id="stellar-levels"></tbody></table></div>
+      <h3>给定 V 波段亮度，能预测同一历元的近紫外通量吗？</h3>
+      <p>这是项目据公开观测设计的中等、短程开发题。先用历史观测提出两种解释，登记预测区间，再选择一次补测来修正判断。<a href="https://github.com/cetizhao/Astro-Corpus/tree/main/benchmarks/stellar_variability">运行预测评测 ↗</a></p>
       <p id="stellar-summary" class="caption" role="status">正在读取 ULLYSES 开发题…</p>
       <div class="r-toolbar"><label>历史观测天体<select id="stellar-source" aria-label="历史观测天体"></select></label><a href="/assets/stellar-development.json" download="stellar-development.json">下载开发题与历史光谱（JSON）</a></div>
       <div id="stellar-chart" class="chart" role="img" aria-label="历史 V 波段与近紫外通量密度散点图，数值见下表"></div>
@@ -126,6 +131,9 @@
       <details><summary>查看历史测量值与时间差</summary><div class="table-wrap"><table><thead><tr><th>历元</th><th>MJD</th><th>V</th><th>近紫外</th><th>近紫外形式误差（1σ）</th><th>V − HST（小时）</th></tr></thead><tbody id="stellar-history"></tbody></table></div></details>
       <details><summary id="stellar-test-title">查看 GM Aur 的待预测历元</summary><p id="stellar-anchor"></p><div class="table-wrap"><table><thead><tr><th>历元</th><th>MJD</th><th>已知 V</th><th>V − HST（小时）</th></tr></thead><tbody id="stellar-test"></tbody></table></div></details>
       <p class="caption">评分使用后续实测值，比较历史中位数与 V 波段线性预测，同时报告点预测误差、80% 区间覆盖率和区间评分。另有独立观测计划的回溯盲题，由组织者单独发放。<a href="https://archive.stsci.edu/hlsp/ullyses">ULLYSES 数据来源 ↗</a></p>
+      </div>
+      </details>
+      <div id="research-tasks"><p class="empty">正在读取科研任务…</p></div>
     </section>
 
     <section id="activity" class="card activity-card">

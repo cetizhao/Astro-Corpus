@@ -331,6 +331,7 @@
     const pos = source.position || {};
     $("source-title").textContent = source.name || `Gaia ${String(source.release || state.selected.release).toUpperCase()}`;
     $("source-identity").textContent = `${source.release || state.selected.release} · ${source.source_id || state.selected.source_id}`;
+    $("source-benchmark").hidden = state.selected.key !== "dr3:156907907082740480";
     const badges = $("source-badges"); badges.replaceChildren();
     badges.append(badge(source.spectrum_status || "unknown"));
     if (source.provenance_status) badges.append(badge(source.provenance_status));
@@ -423,6 +424,7 @@
     for (const id of ["source-title", "source-identity", "source-badges", "source-properties", "source-provenance", "source-papers", "spectrum-provenance", "spectrum-note", "spectrum-table-head", "spectrum-table-body"]) $(id).replaceChildren();
     for (const id of ["provenance-section", "spectrum-chart", "spectrum-table-section"]) $(id).hidden = true;
     $("show-source-evidence").disabled = true;
+    $("source-benchmark").hidden = true;
     $("evidence-source").textContent = message;
     $("source-papers").replaceChildren(text("p", "选择天体后显示论文关系、成员判断和原文证据。", "empty"));
     charts.spectrum?.clear();

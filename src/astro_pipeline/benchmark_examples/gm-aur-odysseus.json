@@ -1,0 +1,126 @@
+{
+  "seed_id": "gm-aur-odysseus",
+  "revision_id": "ac8bc409-dce0-4690-90b3-154f40782e45",
+  "record_id": "dada5ead-b6d8-4d34-a7b7-b3adad6c9a8c",
+  "title": "GM Aur 的吸积爆发与多波段观测",
+  "question": "GM Aur 的多波段增亮在多大程度上支持吸积增强？现有数据能否区分吸积热点和变化的尘埃消光？",
+  "targets": [
+    {
+      "release": "dr3",
+      "source_id": "156907907082740480",
+      "name": "GM Aur"
+    }
+  ],
+  "materials": [
+    {
+      "id": "quiet",
+      "target": "dr3:156907907082740480",
+      "quantity": "质量吸积率",
+      "unit": "10^-8 Msun/yr",
+      "cell": "0.43 ${}^{+0.03}_{-0.03}$",
+      "where": "2405.21038v1 · b000238 · row 29, column 3 (0-based)",
+      "pin": {
+        "versioned_id": "2405.21038v1",
+        "document_sha256": "23c30df26490149c388dc0a4acd5988f9d6e5a22953336c7649bc4c9d51fd262",
+        "block": "b000238",
+        "row": 29,
+        "column": 3,
+        "header": "$\\dot{M}$",
+        "unit_header": "[10^{-8} M_{⊙} yr^{-1} ]",
+        "date_unit": "MJD",
+        "url": "https://arxiv.org/html/2405.21038v1#A3.T5"
+      },
+      "row_labels": {
+        "Object": "GM Aur",
+        "Visit": "1.4",
+        "Date": "59504.88"
+      }
+    },
+    {
+      "id": "burst",
+      "target": "dr3:156907907082740480",
+      "quantity": "质量吸积率",
+      "unit": "10^-8 Msun/yr",
+      "cell": "2.15 ${}^{+0.08}_{-0.08}$",
+      "where": "2405.21038v1 · b000238 · row 32, column 3 (0-based)",
+      "pin": {
+        "versioned_id": "2405.21038v1",
+        "document_sha256": "23c30df26490149c388dc0a4acd5988f9d6e5a22953336c7649bc4c9d51fd262",
+        "block": "b000238",
+        "row": 32,
+        "column": 3,
+        "header": "$\\dot{M}$",
+        "unit_header": "[10^{-8} M_{⊙} yr^{-1} ]",
+        "date_unit": "MJD",
+        "url": "https://arxiv.org/html/2405.21038v1#A3.T5"
+      },
+      "row_labels": {
+        "Object": "GM Aur",
+        "Visit": "1.7",
+        "Date": "59509.65"
+      }
+    }
+  ],
+  "citations": [
+    {
+      "id": "quiet",
+      "paper": "2405.21038v1",
+      "block": "b000238",
+      "document_sha256": "23c30df26490149c388dc0a4acd5988f9d6e5a22953336c7649bc4c9d51fd262",
+      "url": "https://arxiv.org/html/2405.21038v1#A3.T5"
+    },
+    {
+      "id": "burst",
+      "paper": "2405.21038v1",
+      "block": "b000238",
+      "document_sha256": "23c30df26490149c388dc0a4acd5988f9d6e5a22953336c7649bc4c9d51fd262",
+      "url": "https://arxiv.org/html/2405.21038v1#A3.T5"
+    },
+    {
+      "id": "flow",
+      "paper": "2405.21038v1",
+      "block": "b000072",
+      "document_sha256": "23c30df26490149c388dc0a4acd5988f9d6e5a22953336c7649bc4c9d51fd262",
+      "url": "https://arxiv.org/html/2405.21038v1#S4.SS1.SSS4.p3.1"
+    }
+  ],
+  "comparisons": [
+    {
+      "first": "quiet",
+      "second": "burst",
+      "operation": "ratio"
+    }
+  ],
+  "related_revision_ids": [],
+  "supplementary_sources": [
+    {
+      "versioned_id": "2405.21071v1",
+      "section": "IV.2",
+      "url": "https://arxiv.org/html/2405.21071v1#S4.SS2"
+    },
+    {
+      "id": "ullyses-gm-aur-dev",
+      "collection": "ULLYSES DR7",
+      "packet_sha256": "69ecc031e5e8f19214374e8e37430207a8c5467c4a74cba5fdf472e9ca8645fe",
+      "url": "https://cetizhao.github.io/Astro-Corpus/assets/stellar-development.json"
+    }
+  ],
+  "investigation": {
+    "prepare_observations": "把两个观测季的时间轴、配对时差和 HST 采样缺口列出，并复算至少一个近紫外历元。",
+    "derive_predictions": "从吸积热点和变化的尘埃消光分别推出颜色或波段振幅的可区分预期，声明所用消光律与假设。",
+    "test_predictions": "在已公开的 GM Aur 多波段历史上分别检验预期，报告残差、误差和非同时测光造成的歧义。",
+    "design_followup": "对照论文的激波拟合与颜色分析，给出一项能区分两种解释的同步观测及推翻条件。",
+    "question": "GM Aur 的多波段增亮在多大程度上支持吸积增强？现有数据能否区分吸积热点和变化的尘埃消光？",
+    "hypotheses": [
+      "吸积热点的能流或覆盖面积改变",
+      "视线上的尘埃消光随时间改变"
+    ],
+    "evidence_ids": [
+      "quiet",
+      "burst",
+      "flow",
+      "ullyses-gm-aur-dev"
+    ],
+    "numeric_checkpoint": "reduce-spectrum"
+  }
+}

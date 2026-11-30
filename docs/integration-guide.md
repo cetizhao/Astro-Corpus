@@ -521,10 +521,14 @@ See the [construction guide, prompt and field contract](scientific-corpus.md).
 
 ## Tool reference
 
-The server currently registers 35 tools.
+The server currently registers 39 tools. See the [seed authoring guide](benchmark-seeds.md) for a worked example.
 
 | Tool | Network | Writes data | Purpose |
 |---|---|---|---|
+| `prepare_benchmark_seed` | no | no | Inspect a pinned scientific revision or the packaged GM Aur seed and its evidence |
+| `generate_benchmark_family` | no | yes | Compile a content-addressed development family with evidence-derived keys or a proposed research rubric |
+| `get_benchmark_family` | no | no | Retrieve the participant packet or organizer references by family SHA-256 and optional task ID |
+| `verify_benchmark_answer` | no | no | Check values, units and evidence, replay the public GM Aur trial scorer, or return an open judgment rubric |
 | `lookup_library_source` | no | no | Global lookup by `(release, source_id)` with datasets, active bibliography, XP availability, and products |
 | `lookup_library_paper` | no | no | Global paper lookup with active source links and cached full-text versions/paths |
 | `download_paper_corpus` | yes | yes | Explicit 1–50-paper arXiv full-text collection with version pins and quality flags |

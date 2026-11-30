@@ -7,6 +7,12 @@ All notable changes to this project are documented here. Versions follow
 
 ### Added
 
+- Four main MCP tools compile a scientific-record revision into a versioned
+  family of development questions, expose participant and organizer views, and
+  verify answers. The GM Aur example includes two table lookups, a ratio, a
+  spectral reduction, a conditional forecast and a mechanism investigation.
+  In the observatory it sits under evaluation examples and links from GM Aur.
+
 - A separate development MCP and offline CLI let an agent revise a participant,
   replay it on three public stellar time series, inspect per-star errors, and
   freeze a strategy for a fresh trial. Reports retain rejected proposals.

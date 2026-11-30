@@ -1,0 +1,51 @@
+{
+  "seed_id": "gm-aur-odysseus",
+  "level_basis": "design_estimate",
+  "split": "public_development",
+  "split_group": "dada5ead-b6d8-4d34-a7b7-b3adad6c9a8c",
+  "tasks": [
+    {
+      "task_id": "read-1",
+      "title": "读取质量吸积率的中心值（MJD 59504.88）",
+      "difficulty": "simple",
+      "horizon": "short",
+      "verification": "numeric"
+    },
+    {
+      "task_id": "read-2",
+      "title": "读取质量吸积率的中心值（MJD 59509.65）",
+      "difficulty": "simple",
+      "horizon": "short",
+      "verification": "numeric"
+    },
+    {
+      "task_id": "compare-1",
+      "title": "比较两个位置报告的质量吸积率",
+      "difficulty": "simple",
+      "horizon": "short",
+      "verification": "numeric"
+    },
+    {
+      "task_id": "reduce-spectrum",
+      "title": "从光谱像素复算一次近紫外测量",
+      "difficulty": "medium",
+      "horizon": "short",
+      "verification": "numeric"
+    },
+    {
+      "task_id": "predict-nuv",
+      "title": "根据光学测光预测近紫外",
+      "difficulty": "medium",
+      "horizon": "short",
+      "verification": "heldout_observations"
+    },
+    {
+      "task_id": "investigate",
+      "title": "检验两种物理解释并设计判别观测",
+      "difficulty": "advanced",
+      "horizon": "long",
+      "verification": "rubric_only"
+    }
+  ],
+  "family_id": "af4ab50d46ef10864e43102dd7ab19b2df4dd153abc169019d14bf3338762e05"
+}
