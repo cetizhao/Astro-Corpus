@@ -65,14 +65,26 @@ def reference_plan(packet):
             "forecasts": baseline(packet, "optical_linear"), "hypotheses": hypotheses}
 
 
-def reference_final(packet, plan, observation):
+def reference_final(packet, plan, observation, *, persistence=0.5, half_life_days=None):
     _, center, _, gain = auxiliary_fit(packet, observation["band"])
     residual = observation["value"] - center
     # Illustrative persistence rule fixed before scoring. The anchor may be unrepresentative.
-    shift = 0.5 * gain * residual
-    updated = {rid: {k: value + shift for k, value in pred.items()} for rid, pred in plan["forecasts"].items()}
+    shift = persistence * gain * residual
+    updated = {}
+    for visit in packet["test"]:
+        delta = shift
+        if half_life_days is not None:
+            anchor_day = packet["anchor"]["day"] + observation["offset_hours"] / 24
+            delta *= 2 ** (-max(0, visit["day"] - anchor_day) / half_life_days)
+        rid = visit["id"]
+        updated[rid] = {k: v + delta for k, v in plan["forecasts"][rid].items()}
     bright = residual < 0 if packet["unit"] == "mag" else residual > 0
     interpretation = ("Blue excess is consistent with the proposed hot component." if bright else
                       "The blue band is on the fainter side, consistent with the attenuation prediction.")
+    rule = "Use half the historical residual regression shift."
+    if persistence != 0.5 or half_life_days is not None:
+        rule = f"Apply {persistence:g} of the fitted residual shift."
+        if half_life_days is not None:
+            rule += f" Decay it with a half-life of {half_life_days:g} days."
     return {"forecasts": updated, "interpretation": interpretation,
-            "limitations": "Use half the historical residual regression shift. One colour and non-simultaneous data cannot identify a cause or establish persistence across visits."}
+            "limitations": rule + " One colour and non-simultaneous data cannot identify a cause or establish persistence across visits."}

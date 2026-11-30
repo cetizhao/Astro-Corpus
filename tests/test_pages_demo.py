@@ -20,7 +20,7 @@ def test_static_demo_build_has_only_public_assets(tmp_path):
     public = tmp_path / 'assets/stellar-development.json'
     assert public.read_bytes() == (ROOT / 'src/astro_pipeline/viz/assets/stellar-development.json').read_bytes()
     assert json.loads(public.read_bytes())['task_id'] == 'ullyses-gm-aur-dev'
-    assert sorted(p.name for p in tmp_path.rglob('*.json')) == ['demo.json', 'stellar-development.json']
+    assert sorted(p.name for p in tmp_path.rglob('*.json')) == ['demo.json', 'gm-aur-tasks.json', 'stellar-development.json']
     raw = (tmp_path / 'demo.json').read_text(encoding='utf-8')
     assert not re.search(r'"[A-Za-z]:[\\/]|[\\/]Users[\\/]|password|api_key', raw, re.I)
     data = json.loads(raw)

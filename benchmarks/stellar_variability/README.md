@@ -62,6 +62,40 @@ docker build -t stellar-reference:0.1.0 benchmarks/stellar_variability
 uv run python -m benchmarks.stellar_variability run-image --image stellar-reference:0.1.0 --trial data/stellar_benchmark/trials/agent-001.sqlite3
 ```
 
+## 让 agent 自动调试
+
+调试 agent 可以读开发成绩、解释误差、提出一个可执行的改动，再比较同一批观测上的前后表现。数据直接来自仓库已公开的题包。BP Tau、RU Lup 和 TW Hya 各自按时间分为历史、一次补测和后续观测。有足够数据时沿至少 30 天的季节间隔切分，否则使用最早的 60% 作为历史。三颗星分别有 4、11、9 个评分历元。GM Aur 的 8 个较晚历元留到策略冻结后单独检查。组织者持有的回溯盲题单独发放。
+
+**在 Codex 中自主迭代。** 让具备本仓库访问权限的 agent 使用下面这段指令即可。独立的开发 MCP 可通过下方命令启动，跨客户端复用。已有的参试 MCP 负责正式作答。
+
+> 用恒星变光公开开发题自动调试答题策略，最多试 5 个候选。从参考方法开始，读每颗星的误差和区间覆盖率，自主提出改动，先记录理由再试。根据反馈继续，到预算或没有值得测试的改动时冻结最优版本。最后只在公开的 GM Aur 题上比较原策略和冻结策略，报告所有候选，包括失败的尝试。可用开发 MCP，也可用 tune 命令的 start、status、propose、freeze。
+
+```bash
+uv run python -m benchmarks.stellar_variability.tune_mcp --session data/stellar_benchmark/tuning/my-agent --max-proposals 5
+```
+
+开发 MCP 的 `read_development_status` 返回当前版本、逐星指标和每颗星误差最大的历元。`try_development_strategy` 接受候选策略、修改理由和所依据的轮次，实际运行每颗星的两阶段答题协议。`freeze_development_strategy` 导出完整的 `report.json` 和可执行的 `frozen.json`。每个新候选占用一次预算，重复提交同一候选可取回原成绩。相同会话目录可在中断后继续。
+
+内置策略可以调整光学线性预测与同星中位数的混合权重、区间宽度、补测修正的幅度和衰减天数。每颗星上，将最终 MAE 和 80% 区间评分分别除以该星历史中位数基线的对应指标，然后对两项、三颗星等权取平均。这个开发分数越低越好，持平时保留原策略。各星实测误差、覆盖率及被拒绝的改动也保存在报告中。
+
+如需修改自有答题程序，可提交本地固定 ID 的 `image` 候选，使用前文的两阶段 JSON 协议。支持提示词的答题程序可在两阶段读取 `system_prompt` 作为实际系统指令。镜像 ID、完整提示词和成绩一起保存，可以在同一个程序上比较不同提示词。内置数值策略和开发 MCP 只需项目现有的 Python 环境。
+
+**离线复跑。** 以下命令让规则程序根据逐星反馈自动提出候选，直接运行到冻结，适合在没有本地语言模型时复现实验。上面的 MCP 允许你当前的语言模型自己决定下一轮改什么。
+
+```bash
+uv run python -m benchmarks.stellar_variability.tune --session data/stellar_benchmark/tuning/my-offline-run auto --max-proposals 5
+```
+
+完成上面的开发题重建后，可用新试次检验冻结策略。这里的 `my-agent` 为实际调试会话目录。
+
+```bash
+uv run python -m benchmarks.stellar_variability issue --edition data/stellar_benchmark/editions/dev --trial data/stellar_benchmark/tuning/my-agent/gm-aur.sqlite3
+uv run python -m benchmarks.stellar_variability run-frozen --trial data/stellar_benchmark/tuning/my-agent/gm-aur.sqlite3 --strategy data/stellar_benchmark/tuning/my-agent/frozen.json
+uv run python -m benchmarks.stellar_variability score --trial data/stellar_benchmark/tuning/my-agent/gm-aur.sqlite3 --key data/stellar_benchmark/editions/dev/grader/key.json --output data/stellar_benchmark/tuning/my-agent/gm-aur-score.json
+```
+
+一次实跑中，Codex 依次尝试了补测修正随时间衰减、加宽区间、混合同星中位数、取消补测修正、提高补测修正幅度。五个候选中，第一项使三颗星的开发分数从 0.7259 降到 0.7237，其余四项均被拒绝。冻结第一项后，GM Aur 上的 MAE 从参考程序的 0.254 升到 0.296，单位为 10⁻¹⁴ erg s⁻¹ cm⁻² Å⁻¹。开发集上这次小幅改善没有迁移到 GM Aur。这里运行的答题者是数值程序，Codex 担任提出修改的调试者。
+
 ## 怎样判断表现
 
 两个基线只读取主目标的历史观测。一个预测历史紫外中位数，另一个用最小二乘拟合紫外观测对 V 测光的直线。各自的区间半宽取逐历元留一绝对残差排序后的第 min(n, ⌈0.8(n+1)⌉) 个值。参考程序先提交线性基线，再用所选蓝波段在给定 V 时的残差修正后续预测。修正量为历史紫外残差对该波段残差的回归斜率乘以补测残差，再乘预设的 0.5。这是一条可复跑的持续性假设。

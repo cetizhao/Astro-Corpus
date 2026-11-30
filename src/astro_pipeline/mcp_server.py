@@ -30,11 +30,14 @@ from __future__ import annotations
 import logging
 import math
 import os
+import sqlite3
 from pathlib import Path
 from typing import Any, Literal, Optional
 
 from mcp.server.fastmcp import FastMCP
 
+from astro_pipeline import benchmark_seeds as seed_bench
+from astro_pipeline.benchmark_seeds import InvestigationPlan, SeedComparison
 from astro_pipeline.corpus import Corpus
 from astro_pipeline.intake import resolve_members
 from astro_pipeline.models.evidence import Assessment, EvidenceTarget, MembershipStatus, PaperAnnotationBatch, Role
@@ -74,11 +77,94 @@ mcp = FastMCP("astro-corpus", instructions=(
     "Read the sources' pinned paper evidence, then record_research_item for scientific records "
     "or open research tasks. Use query_research_items, update_research_item and "
     "export_research_corpus to maintain the corpus. Benchmark questions are a separate optional "
-    "use, not the default corpus format. Preserve attribution, uncertainty and original evidence."
+    "use. When requested, prepare_benchmark_seed from a research revision or gm-aur-odysseus, "
+    "generate_benchmark_family, get_benchmark_family and verify_benchmark_answer. Preserve "
+    "attribution, uncertainty and original evidence."
 ))
 
 
 # --------------------------------------------------------------------- tools
+def _bench_root():
+    from astro_pipeline.config import PipelineConfig
+    return PipelineConfig.load().output.base_dir
+
+
+@mcp.tool()
+def prepare_benchmark_seed(seed_id: str = "gm-aur-odysseus") -> dict:
+    """Inspect a case seed for benchmark authoring. Use a pinned research revision ID or the shipped GM Aur pilot.
+
+    For a new target, prepare_research_workspace, read linked papers and record_research_item first.
+    Cite complete numeric table cells (with source, quantity and unit headers) or completed catalog row fields.
+    Only supported cells become automatic numeric references. Other citations support an open investigation.
+    Returns the evidence, comparison material IDs, and their immutable source locations.
+    """
+    from astro_pipeline.library import get_library
+    try:
+        return seed_bench.prepare_seed(None if seed_id == seed_bench.PILOT else get_library(create=False), seed_id)
+    except (ValueError, OSError, RuntimeError) as exc:
+        return {"error": str(exc)}
+
+
+@mcp.tool()
+def generate_benchmark_family(seed_id: str = "gm-aur-odysseus", comparisons: Optional[list[SeedComparison]] = None,
+                              investigation: Optional[InvestigationPlan] = None) -> dict:
+    """Author a public development family from a case. Omit comparisons for seed defaults.
+
+    Each comparison names first and second material IDs plus ratio or difference. Optionally propose an
+    investigation with two competing hypotheses, cited materials and four dependent research deliverables.
+    Unsupported numerical evidence needs a new record revision or an explicit investigation plan. References are
+    computed from pinned evidence. Difficulty and horizon are separate design estimates. Repeat identical
+    requests for the same hash. Returns a compact index; use get_benchmark_family for complete tasks.
+    """
+    try:
+        seed = prepare_benchmark_seed(seed_id)
+        if "error" in seed:
+            return seed
+        family = seed_bench.compile_family(seed, comparisons, investigation)
+        key = seed_bench.save_family(_bench_root() / "benchmark_families", family)
+        return seed_bench.family_index(family) | {"family_id": key}
+    except (ValueError, OSError, RuntimeError) as exc:
+        return {"error": str(exc)}
+
+
+@mcp.tool()
+def get_benchmark_family(family_id: str, task_id: Optional[str] = None,
+                         view: Literal["participant", "organizer"] = "participant") -> dict:
+    """Retrieve a frozen development family, optionally one task. Organizer view includes recomputed keys or rubrics.
+
+    Participant view supplies the problem, input materials, required units and protocol. For a formal
+    blind trial isolate the participant from this authoring server. A family is one unit for dataset splits.
+    """
+    try:
+        family = seed_bench.load_family(_bench_root() / "benchmark_families", family_id)
+        tasks = [seed_bench.find_task(family, task_id)] if task_id is not None else family["tasks"]
+        seed = family["seed"]
+        return {"family_id": family_id, "seed_id": seed["seed_id"], "revision_id": seed["revision_id"],
+                "title": seed["title"], "split": family["split"], "split_group": family["split_group"], "level_basis": family["level_basis"],
+                "targets": seed["targets"], "citations": seed["citations"], "materials": seed["materials"],
+                "supplementary_sources": seed.get("supplementary_sources", []),
+                "tasks": [seed_bench.task_view(t, view == "organizer") for t in tasks]}
+    except (ValueError, OSError, RuntimeError) as exc:
+        return {"error": str(exc)}
+
+
+@mcp.tool()
+def verify_benchmark_answer(family_id: str, task_id: str, answer: dict) -> dict:
+    """Check one answer against its fixed verifier. Numeric example: {"fields":{"value":{"value":5,"unit":"1"}},"evidence_ids":["a","b"]}.
+
+    For predict-nuv supply {"trial_name":"dev-reference"} after issuing and completing a public ULLYSES trial
+    under data/stellar_benchmark/trials. Returns observational metrics against two baselines. An open research
+    judgment returns its rubric and a null verdict. This organizer tool never calls a model.
+    """
+    try:
+        root = _bench_root()
+        task = seed_bench.find_task(seed_bench.load_family(root / "benchmark_families", family_id), task_id)
+        result = seed_bench.verify_answer(task, answer, root / "stellar_benchmark")
+        return {"family_id": family_id, "task_id": task_id, **result}
+    except (ValueError, OSError, RuntimeError, sqlite3.Error, OverflowError) as exc:
+        return {"error": str(exc)}
+
+
 @mcp.tool()
 def prepare_research_workspace(targets: list[EvidenceTarget], topic: str,
                                paper_limit: int = 20, paper_offset: int = 0) -> dict:
